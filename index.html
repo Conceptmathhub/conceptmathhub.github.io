@@ -5,6 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Concept Math Hub</title>
+    <!-- Razorpay Checkout सीधे मुख्य डोमेन पर लोड होगा -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <style>
         body, html {
             margin: 0;
@@ -12,6 +14,7 @@
             height: 100%;
             width: 100%;
             overflow: hidden;
+            background-color: #ffffff;
         }
         iframe {
             position: absolute;
@@ -24,8 +27,51 @@
     </style>
 </head>
 <body>
-    <iframe src="https://script.google.com/macros/s/AKfycbysrq8zQvvvT9JMZCJtx7Zvzwk7nfG5m_lBYSSHCj-EOOPlgFkINpCnSWbUxdE4SYyT/exec" allow="payment; camera; microphone; fullscreen"></iframe>
+    <iframe id="appFrame" src="https://script.google.com/macros/s/AKfycbysrq8zQvvvT9JMZCJtx7Zvzwk7nfG5m_lBYSSHCj-EOOPlgFkINpCnSWbUxdE4SYyT/exec" allow="payment; camera; microphone; fullscreen"></iframe>
+
+    <script>
+        const iframe = document.getElementById('appFrame');
+
+        window.addEventListener('message', function(event) {
+            if (!event.data || !event.data.type) return;
+
+            // 1. जब Apps Script पेमेंट शुरू करने को कहे
+            if (event.data.type === 'OPEN_RAZORPAY') {
+                const options = event.data.options;
+
+                // पेमेंट सफल होने पर डेटा वापस Apps Script को भेजें
+                options.handler = function(response) {
+                    iframe.contentWindow.postMessage({
+                        type: 'RAZORPAY_PAYMENT_SUCCESS',
+                        response: response
+                    }, '*');
+                };
+
+                // पेमेंट विंडो बंद/कैंसिल होने पर सूचित करें
+                options.modal = {
+                    ondismiss: function() {
+                        iframe.contentWindow.postMessage({
+                            type: 'RAZORPAY_PAYMENT_CLOSED'
+                        }, '*');
+                    }
+                };
+
+                const rzp = new Razorpay(options);
+                
+                // पेमेंट फेल होने पर सूचित करें
+                rzp.on('payment.failed', function(response) {
+                    iframe.contentWindow.postMessage({
+                        type: 'RAZORPAY_PAYMENT_FAILED',
+                        error: response.error
+                    }, '*');
+                });
+
+                rzp.open();
+            }
+        });
+    </script>
 </body>
 </html>
+
 
 
