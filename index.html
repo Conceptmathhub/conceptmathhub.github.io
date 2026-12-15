@@ -69,47 +69,12 @@
                 rzp.open();
             }
         });
-                       // 2. Jab Apps Script iframe se Short Notes kholne ka message aaye (Bina reload ke overlay)
+                           // 2. Jab Apps Script iframe se Short Notes kholne ka message aaye
     if (event.data.type === 'OPEN_SHORT_NOTES') {
       const targetUrl = event.data.url || "https://script.google.com/macros/s/AKfycbyzQx9ZcxQn28E_ewsbBZF_-u65pIVuCnpAWKT1vVHh4uFy63TKZ9bZwOrI2_SE55Wz/exec";
-      let box = document.getElementById('cmh-gh-sn-box');
-      if (!box) {
-        box = document.createElement('div');
-        box.id = 'cmh-gh-sn-box';
-        box.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#f1f5f9;display:flex;flex-direction:column;';
-
-        const topBar = document.createElement('div');
-        topBar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#064e3b,#0f3d2e);color:#fff;font-family:system-ui,sans-serif;';
-
-        const backBtn = document.createElement('button');
-        backBtn.type = 'button';
-        backBtn.textContent = '← Back';
-        backBtn.style.cssText = 'padding:7px 14px;border-radius:999px;border:1.5px solid #fff;background:rgba(255,255,255,0.18);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;';
-        backBtn.onclick = function() {
-          box.style.display = 'none';
-        };
-
-        const lbl = document.createElement('span');
-        lbl.textContent = 'Concept Math Hub • Short Notes';
-        lbl.style.cssText = 'font-size:13.5px;font-weight:800;';
-
-        topBar.appendChild(backBtn);
-        topBar.appendChild(lbl);
-
-        const snFrame = document.createElement('iframe');
-        snFrame.id = 'cmh-gh-sn-frame';
-        snFrame.src = targetUrl;
-        snFrame.style.cssText = 'flex:1;width:100%;height:100%;border:none;background:#fff;';
-
-        box.appendChild(topBar);
-        box.appendChild(snFrame);
-        document.body.appendChild(box);
-      } else {
-        const snFrame = document.getElementById('cmh-gh-sn-frame');
-        if (snFrame && snFrame.src !== targetUrl) snFrame.src = targetUrl;
-        box.style.display = 'flex';
-      }
+      if (iframe) iframe.src = targetUrl;
     }
+
     </script>
 </body>
 </html>
