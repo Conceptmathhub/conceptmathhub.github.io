@@ -69,6 +69,12 @@
                 rzp.open();
             }
         });
+            // 2. Jab Apps Script iframe se Short Notes kholne ka message aaye
+    if (event.data.type === 'OPEN_SHORT_NOTES') {
+      const targetUrl = event.data.url || "https://script.google.com/macros/s/AKfycbyzQx9ZcxQn28E_ewsbBZF_-u65pIVuCnpAWKT1vVHh4uFy63TKZ9bZwOrI2_SE55Wz/exec";
+      window.top.location.href = targetUrl;
+    }
+
     </script>
 </body>
 </html>
